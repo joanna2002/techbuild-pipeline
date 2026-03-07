@@ -1,0 +1,102 @@
+name: TechBuild CI/CD Pipeline
+
+# TRIGGER: pipeline runs automatically on every push to main
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+
+  # ── STAGE 1: BUILD ──────────────────────────────────────
+  build:
+    name: "Stage 1 — Build"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Confirm project files exist
+        run: |
+          echo "Build started..."
+          ls -la
+          echo "index.html size: $(wc -c < index.html) bytes"
+          echo "Build complete."
+
+  # ── STAGE 2: TEST ───────────────────────────────────────
+  test:
+    name: "Stage 2 — Test"
+    runs-on: ubuntu-latest
+    needs: build        # only runs if build passes
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Make test script executable
+        run: chmod +x validate.sh
+
+      - name: Run quality checks
+        run: ./validate.sh
+
+  # ── STAGE 3: PACKAGE ────────────────────────────────────
+  package:
+    name: "Stage 3 — Package Artifact"
+    runs-on: ubuntu-latest
+    needs: test         # only runs if tests pass
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Create deployment package
+        run: |
+          mkdir -p artifact
+          cp index.html artifact/
+          echo "Build date: $(date)" >> artifact/build-info.txt
+          echo "Commit: ${{ github.sha }}" >> artifact/build-info.txt
+          echo "Artifact contents:"
+          ls artifact/
+          cat artifact/build-info.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: techbuild-app
+          path: artifact/
+
+  # ── STAGE 4: DEPLOY TO STAGING ──────────────────────────
+  deploy-staging:
+    name: "Stage 4 — Deploy to Staging"
+    runs-on: ubuntu-latest
+    needs: package      # only runs if package succeeds
+    environment: staging
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v3
+        with:
+          name: techbuild-app
+
+      - name: Simulate staging deployment
+        run: |
+          echo "Deploying to STAGING environment..."
+          echo "Files being deployed:"
+          ls -la
+          echo "Deployment to staging: SUCCESS"
+          echo "Staging URL: https://staging.techbuild.example.com"
+
+  # ── STAGE 5: DEPLOY TO PRODUCTION ───────────────────────
+  deploy-production:
+    name: "Stage 5 — Deploy to Production"
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    environment: production   # <-- this is where the approval gate lives
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v3
+        with:
+          name: techbuild-app
+
+      - name: Deploy to production
+        run: |
+          echo "Deploying to PRODUCTION environment..."
+          ls -la
+          echo "Production deployment: SUCCESS"
+          echo "Live URL: https://techbuild.example.com"
