@@ -21,20 +21,3 @@ else
 fi
 
 echo "--- All checks passed ---"
-```
-
-**`README.md`**
-```
-# TechBuild Pipeline Demo
-A CI/CD pipeline demo using GitHub Actions.
-```
-
----
-
-### Step 2 — Create the Pipeline File
-
-This is the most important part. Create this exact folder structure inside your project:
-```
-.github/
-  workflows/
-    pipeline.yml
