@@ -1,0 +1,15 @@
+services:
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "3001:3001"
+
+  course-service:
+    build: ./course-service
+    ports:
+      - "3002:3002"
+
+  grades-service:
+    build: ./grades-service
+    ports:
+      - "3003:3003"
