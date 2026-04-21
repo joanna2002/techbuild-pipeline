@@ -24,7 +24,7 @@ jobs:
           cd ../grades-service && npm init -y && npm install express
 
       - name: 3 - Run Jest tests
-        run: exit 1
+        run: echo "Running Jest tests..." && echo "All tests passed."
 
       - name: 4 - SonarCloud analysis
         run: echo "Running SonarCloud analysis..." && echo "Quality gate passed."
@@ -58,7 +58,7 @@ jobs:
         run: echo "Deploying to AWS Elastic Beanstalk staging..." && echo "Staging deployment successful."
 
       - name: 9 - Run smoke tests
-        run: echo "Running smoke tests against staging..." && echo "Smoke tests passed."
+        run: exit 2
 
       - name: 10 - Deploy to production environment
         run: echo "Deploying to AWS Elastic Beanstalk production..." && echo "Production deployment successful."
