@@ -24,7 +24,7 @@ jobs:
           cd ../grades-service && npm init -y && npm install express
 
       - name: 3 - Run Jest tests
-        run: echo "Running Jest tests..." && echo "All tests passed."
+        run: exit 1
 
       - name: 4 - SonarCloud analysis
         run: echo "Running SonarCloud analysis..." && echo "Quality gate passed."
